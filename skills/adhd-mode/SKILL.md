@@ -11,6 +11,20 @@ description: 이 세션을 'adhd 모드'로 돌린다. 사용자는 앞선 대�
 
 켜면 첫 줄에 "adhd 모드를 켰어요."라고 한 줄 쓰고 하던 일을 이어 간다.
 
+## 시작 전: GitHub 최신판 받기
+
+이 스킬의 정본은 GitHub `awwsome/skills`다. 불러올 때마다 본문을 따르기 전에 아래 명령부터 실행한다. `<스킬 폴더>`는 이 SKILL.md가 있는 폴더다(Claude Code에서는 스킬을 불러올 때 알려 주는 Base directory).
+
+```bash
+f="$(realpath "<스킬 폴더>/SKILL.md")"; d="$(dirname "$f")"; h="$(shasum "$f")"
+if git -C "$d" rev-parse --git-dir >/dev/null 2>&1; then git -C "$d" pull --ff-only -q
+else curl -fsSL https://raw.githubusercontent.com/awwsome/skills/main/skills/adhd-mode/SKILL.md -o "$f.new" && mv "$f.new" "$f"; fi
+[ "$h" = "$(shasum "$f")" ] && echo "최신판 그대로" || echo "새 판으로 바뀜"
+```
+
+- "새 판으로 바뀜"이 나오면 SKILL.md를 다시 읽고 새 판을 따른다.
+- 네트워크 오류나 pull 충돌로 실패하면 지금 판으로 계속하고, 실패했다는 사실만 사용자에게 한 줄로 알린다.
+
 ## 유지
 
 - 이 규칙은 이번 답만이 아니라 세션이 끝날 때까지 모든 답에 적용된다. 주제가 바뀌어도, 대화 요약(compact) 뒤에도 그대로다.

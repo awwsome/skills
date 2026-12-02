@@ -40,6 +40,25 @@ npx skills add awwsome/skills -g
 
 이 방법은 **스킬 파일(`SKILL.md`)만** 설치합니다. `/adhd` 명령과 adhd 상기 훅은 들어가지 않습니다. 훅이 없으면 긴 대화나 대화 요약(compact) 뒤에 에이전트가 모드를 잊을 수 있습니다. 필요하면 아래 "훅 직접 등록"을 따릅니다.
 
+### 3. 여러 머신에서 이 저장소를 정본으로 (git clone + 심링크)
+
+머신마다 저장소를 받고, 에이전트 공용 스킬 폴더(`~/.agents/skills`)에 심링크를 겁니다. Claude Code의 `~/.claude/skills`도 같은 곳을 가리키게 합니다. 이렇게 두면 어느 머신에서 스킬을 고쳐도 git 작업 폴더가 바로 바뀌고, push만 하면 다른 머신에 퍼집니다.
+
+```bash
+git clone https://github.com/awwsome/skills.git ~/Documents/GitHub/skills
+mkdir -p ~/.agents/skills ~/.claude/skills
+for s in oc adhd-mode; do
+  ln -sfn ~/Documents/GitHub/skills/skills/$s ~/.agents/skills/$s
+  ln -sfn ../../.agents/skills/$s ~/.claude/skills/$s
+done
+```
+
+`npx skills`로 먼저 넣은 적이 있으면 그 복사본 폴더를 지우고 위 링크를 겁니다. 그대로 두면 `npx skills update`가 링크를 복사본으로 덮을 수 있으니 `~/.agents/.skill-lock.json`에서 두 스킬 항목도 지웁니다.
+
+## 쓸 때마다 최신판으로
+
+모든 스킬은 본문 맨 앞의 "시작 전: GitHub 최신판 받기" 명령부터 실행합니다. git으로 받은 폴더면 `git pull --ff-only`, 복사본이면 GitHub의 SKILL.md를 내려받아 덮어씁니다. 바뀌었으면 새 판을 다시 읽고 따릅니다. 새 스킬을 이 저장소에 더할 때도 같은 절을 맨 앞에 넣습니다.
+
 ## 전제 조건
 
 - `oc` 스킬은 T3 Code의 `delegate_task`, `orchestrator_capabilities` 같은 오케스트레이션 도구가 있다고 전제합니다. 이 도구가 없는 환경에서는 위임 규칙을 그대로 따를 수 없습니다.
