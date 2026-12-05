@@ -1,6 +1,6 @@
 {
   "name": "awwsome-skills",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "adhd 모드(결정 질문을 쉽게, 추천안과 함께)·oc 모드(오케스트레이터)·liftoff/land(자리 비움 인수인계와 복귀 리캡) 스킬, /adhd 명령, adhd 상기 훅",
   "author": { "name": "awwsome", "url": "https://github.com/awwsome" },
   "homepage": "https://github.com/awwsome/skills",

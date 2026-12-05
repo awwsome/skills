@@ -81,6 +81,8 @@ else curl -fsSL https://raw.githubusercontent.com/awwsome/skills/main/skills/oc/
 | 실무 | 코덱스(`codex`)와 AGY(`antigravity`) | 실제 실행(구현, 수정, 테스트, 명령 실행)과 조사 |
 
 - 중간 관리자는 전체 기획상 필요할 때만 둔다. 일이 작으면 오케스트레이터가 실무 에이전트에 바로 맡긴다.
+- `CLAUDE.md` 같은 프로젝트 지침에 모델 한도 조회 주소가 있으면 실무를 맡기기 직전에 읽는다. 남은 한도가 0%인 계정은 건너뛰고, 스냅샷이 알려 주는 순서대로 맡긴다. 다시 맡길 때도 이 순서를 따르고, 주소가 없거나 읽지 못하면 아래 기본 순서를 쓴다.
+  - 예를 들어 nexus에서는 `curl -s 'https://nexus.tail9402be.ts.net/api/ops/llm-quota?view=brief'` 응답의 `forHuman`을 읽는다. 계정 키는 `codex`, `agy`, `claude`, `claude-personal`이고, `["codex","claude-personal"]`이면 코덱스부터 쓰고 막히면 Claude 개인 계정에 맡긴다.
 - 실무는 코덱스와 AGY 중 여유 있는 쪽에 먼저 맡긴다. `orchestrator_capabilities`나 앞선 실패로 남은 한도를 알 수 있으면 그것을 보고 고르고, 모르면 코덱스부터 쓴다.
 - **실무가 끊기지 않게 바꿔 가며 쓴다.** 실무 에이전트가 사용량 한도, 레이트 리밋, 오류, 무응답으로 멈추면 묻지 않고 다른 쪽(`codex` ↔ `antigravity`)에 같은 브리프로 다시 맡긴다.
   - 멈춘 에이전트가 이미 해 둔 것(바뀐 파일, 끝난 단계)은 새 브리프의 "이미 알아낸 것과 배제한 것"에 적어 처음부터 다시 하지 않게 한다. 멈춘 위임은 `task_cancel`로 정리한다.
@@ -140,7 +142,7 @@ else curl -fsSL https://raw.githubusercontent.com/awwsome/skills/main/skills/oc/
 - 서로 독립된 부분이 있거나 여러 파일을 훑어야 하면 `delegate_task`로 하위 에이전트를 만들어도 된다. 이 줄이 하위 위임 허가다.
 - 하위 브리프에도 이 양식을 쓰고, 위임 깊이를 1 올려 적는다. 깊이가 한도에 닿으면 더 만들지 않고 직접 한다.
 - 하위 결과를 합쳐 검증하는 책임은 위임한 쪽에 있다.
-- 모델 배치: 다시 나눠 맡기고 합치는 중간 관리자는 Claude 계열(`claudeAgent`), 실행과 조사는 `codex` 또는 `antigravity`. 실무 에이전트가 한도·레이트 리밋·오류·무응답으로 멈추면 묻지 않고 다른 쪽에 같은 브리프(해 둔 것 포함)로 다시 맡긴다. 둘 다 막히면 Claude 계열에 맡기고 보고에 적는다.
+- 모델 배치: 중간 관리자는 Claude 계열(`claudeAgent`). 실무 위임 직전에 프로젝트 지침의 한도 스냅샷을 읽을 수 있으면 0%인 계정을 건너뛰고 스냅샷 순서를 따른다. 기본은 `codex` 또는 `antigravity`부터다. 한도·레이트 리밋·오류·무응답으로 멈추면 묻지 않고 다음 계정에 같은 브리프(해 둔 것 포함)로 다시 맡긴다. 기본 순서에서 둘 다 막히면 Claude 계열에 맡기고 보고에 적는다.
 - 하위를 여럿 맡겼으면 모두 끝난 뒤 합쳐서 한 번에 보고한다.
 
 ## 완료 보고
