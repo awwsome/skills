@@ -51,7 +51,8 @@ else curl -fsSL https://raw.githubusercontent.com/awwsome/skills/main/skills/lan
    - `t3_thread_list`(`allProjects: true`, `includeSubagents: true`, `limit: 50`)를 이 맥에서, 그리고 `t3_environment_links` 중 `reachable`인 맥마다 `environmentId`를 넣어 부른다. 응답은 최근순이니 `updatedAt < since`인 스레드가 나올 때까지만 `cursor`로 더 받는다. 닿지 않는 맥은 "<이름> 맥에 닿지 않음" 한 줄로 남긴다.
    - `updatedAt ≥ since`인 스레드만 본다. 지금 이 스레드는 뺀다. 정리(settled)된 스레드도 넣되 "정리됨"으로 표시한다.
    - 나누기: `completed`·`idle`이고 `pendingBackgroundTasks`가 없으면 **끝남**, `failed`·`interrupted`·`cancelled`는 **실패**, `running` 등은 **아직 도는 중**(개수만), `waiting`은 하위 작업 기다림이라 하위 스레드로 본다. 열린 선택지 질문(`t3_pending_request` list)이 있거나 마지막 어시스턴트 메시지가 사용자에게 묻는 말이면 **정할 일**.
-   - 끝남·실패·정할 일은 `t3_thread_read`(`limit: 2`, `maxCharsPerItem: 1500`)로 마지막 메시지를 읽어 한 줄로 줄인다. 하위 스레드는 부모 아래로 묶는다. 하위 스레드 결과를 읽으면 "전달됨" 처리가 되니, 부모 오케스트레이터가 아직 받지 않은 결과는 읽지 말고 제목과 상태만 쓴다(부모가 `waiting`인 하위 스레드).
+   - 최상위 스레드(`parentThreadId` 없음)의 끝남·실패·정할 일은 `t3_thread_read`(`limit: 2`, `maxCharsPerItem: 1500`)로 마지막 메시지를 읽어 한 줄로 줄인다.
+   - 하위 스레드(`parentThreadId` 있음)는 **읽지 않는다.** 하위 스레드의 마지막 결과를 읽으면 T3가 "전달됨"으로 처리해 부모 오케스트레이터가 결과를 못 받을 수 있다. 제목과 상태만 쓰고 부모 아래로 묶는다. 내용은 부모 스레드의 마지막 메시지에서 찾는다. 하위 스레드는 결과가 부모에게 가면 T3가 저절로 정리(settled)하니 정리됨이어도 빼지 않는다.
 4. **메신저에서 받은 답을 넘긴다.** `questions[]` 중 `answers`가 있는 것마다:
    - 그 스레드가 아직 그 질문을 기다리는지 먼저 본다. 질문 뒤에 사용자가 T3에서 이미 답했으면 넘기지 않고 "이미 T3에서 답함"으로 적는다.
    - `requestId`가 있고 그 요청이 아직 열려 있으면 `t3_pending_request`(`action: "read"`)로 질문과 선택지를 읽고, 답을 선택지에 맞춰 `action: "respond"`로 보낸다. 선택지와 분명히 맞지 않으면 보내지 않고 정할 일 카드로 올린다.
