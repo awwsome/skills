@@ -6,7 +6,7 @@
     {
       "name": "awwsome-skills",
       "source": "./",
-      "description": "adhd 모드와 oc 모드 스킬, /adhd 명령, adhd 상기 훅"
+      "description": "adhd 모드·oc 모드·liftoff/land 스킬, /adhd 명령, adhd 상기 훅"
     }
   ]
 }

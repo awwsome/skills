@@ -1,11 +1,13 @@
 # awwsome/skills
 
-에이전트용 개인 스킬 두 개를 모은 저장소입니다.
+에이전트용 개인 스킬을 모은 저장소입니다.
 
 | 스킬 | 하는 일 | 켜는 말 |
 |---|---|---|
 | `adhd-mode` | 사용자가 앞선 대화를 거의 기억하지 못한다고 보고, 의견이나 결정을 묻는 질문을 맥락 없이 읽어도 고를 수 있는 "결정 카드"(추천 선택지 포함)로 씁니다. 진행 보고는 짧게 씁니다. | "adhd 모드", `/adhd` |
 | `oc` | 세션을 오케스트레이터로 돌립니다. 모든 작업을 자식 에이전트에 맡기고 본인은 사용자 응대를 위해 비워 둡니다. 자식은 필요하면 손자 에이전트를 만듭니다. | `oc` 한 단어, "오케스트레이터 모드", `/oc` |
+| `liftoff` | 자리를 뜰 때 부릅니다. 하던 일을 짧은 인수인계 메모로 서버에 남기고 메신저(디스코드 등)에 "메모 여기 있어요" 한 줄을 보낸 뒤, 돌아올 때까지 맡긴 작업의 끝남·실패·질문을 메신저로 받게 "자리 비움"을 켭니다. | `/liftoff`, "자리 비울게" |
+| `land` | 자리에 돌아와 부릅니다. 떠난 뒤 바뀐 것(T3 스레드, 메신저 대화, 메모)만 한 화면으로 리캡하고, 메신저에서 받은 답을 해당 작업 스레드에 넘기고, 메신저 알림을 끕니다. | `/land`, "자리 왔어" |
 
 `oc`를 켜면 `adhd-mode`도 같이 켜집니다("adhd 없이"라고 하면 빼고 켭니다). `oc`가 자식의 질문을 모아 물을 때 `adhd-mode`의 결정 카드 형식을 씁니다. "adhd 꺼"로 adhd만 꺼도 `oc`는 남습니다.
 
@@ -42,7 +44,7 @@ claude plugin install awwsome-skills@awwsome
 npx skills add awwsome/skills -g
 ```
 
-질문 없이 두 스킬을 모든 에이전트에 넣으려면 `npx skills add awwsome/skills -g --all`, 하나만 넣으려면 `--skill adhd-mode`처럼 이름을 줍니다. `-g`를 빼면 지금 폴더(프로젝트)에만 들어갑니다.
+질문 없이 모든 스킬을 모든 에이전트에 넣으려면 `npx skills add awwsome/skills -g --all`, 하나만 넣으려면 `--skill adhd-mode`처럼 이름을 줍니다. `-g`를 빼면 지금 폴더(프로젝트)에만 들어갑니다.
 
 이 방법은 **스킬 파일(`SKILL.md`)만** 설치합니다. `/adhd` 명령과 adhd 상기 훅은 들어가지 않습니다. 훅이 없으면 긴 대화나 대화 요약(compact) 뒤에 에이전트가 모드를 잊을 수 있습니다. 필요하면 아래 "훅 직접 등록"을 따릅니다.
 
@@ -53,13 +55,13 @@ npx skills add awwsome/skills -g
 ```bash
 git clone https://github.com/awwsome/skills.git ~/Documents/GitHub/skills
 mkdir -p ~/.agents/skills ~/.claude/skills
-for s in oc adhd-mode; do
+for s in oc adhd-mode liftoff land; do
   ln -sfn ~/Documents/GitHub/skills/skills/$s ~/.agents/skills/$s
   ln -sfn ../../.agents/skills/$s ~/.claude/skills/$s
 done
 ```
 
-`npx skills`로 먼저 넣은 적이 있으면 그 복사본 폴더를 지우고 위 링크를 겁니다. 그대로 두면 `npx skills update`가 링크를 복사본으로 덮을 수 있으니 `~/.agents/.skill-lock.json`에서 두 스킬 항목도 지웁니다.
+`npx skills`로 먼저 넣은 적이 있으면 그 복사본 폴더를 지우고 위 링크를 겁니다. 그대로 두면 `npx skills update`가 링크를 복사본으로 덮을 수 있으니 `~/.agents/.skill-lock.json`에서 해당 스킬 항목도 지웁니다.
 
 ## 쓸 때마다 최신판으로
 
@@ -67,6 +69,18 @@ done
 
 ## 전제 조건
 
+- `liftoff`·`land`는 메모를 어디 두고 알림을 어떻게 보낼지 설정 파일(`~/.config/land-liftoff/config.json`, 또는 환경변수 `LAND_LIFTOFF_CONFIG`가 가리키는 파일)에서 읽습니다. 설정은 셸 명령 세 개(`liftoff`·`land`·`status`)와 로컬 메모 폴더(`memoFallbackDir`), 사람이 읽을 위치 안내(`where`)입니다. 명령이 돌려줄 JSON 모양은 각 SKILL.md에 있습니다. 설정이 없으면 로컬 메모와 T3 리캡만 합니다. 예시는 nexus 레포 `ops/land-liftoff.config.example.json`입니다.
+
+  ```json
+  {
+    "liftoff": "curl -fsS -X POST -H 'content-type: text/markdown' --data-binary @{memo} https://<서버>/api/away/liftoff",
+    "land": "curl -fsS -X POST https://<서버>/api/away/land",
+    "status": "curl -fsS https://<서버>/api/away/status",
+    "memoFallbackDir": "~/.local/state/land-liftoff",
+    "where": "메모·알림·메신저 에이전트가 어디 있는지 한 줄"
+  }
+  ```
+- `land`·`liftoff`는 T3 Code의 `t3_thread_list`·`t3_environment_links`·`t3_thread_read`·`t3_pending_request`·`t3_thread_send`가 있으면 그것으로 스레드를 모으고 답을 넘깁니다. 없으면 대화에서 아는 것과 설정 명령의 결과만 씁니다.
 - `oc` 스킬은 T3 Code의 `delegate_task`, `orchestrator_capabilities` 같은 오케스트레이션 도구가 있다고 전제합니다. 이 도구가 없는 환경에서는 위임 규칙을 그대로 따를 수 없습니다.
 - adhd 상기 훅은 `python3`(표준 라이브러리만 사용)가 필요합니다.
 - `adhd-mode`의 그림 규칙은 T3 Code의 `html_preview`·`html_render` 도구가 있으면 쓰고, 없으면 코드 블록 그림으로 대신합니다.
